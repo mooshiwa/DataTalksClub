@@ -49,12 +49,12 @@ The project is organized as follows:
 │   ├── 01_getting_started_data_pipeline.yaml
 │   ├── 02_postgres_taxi.yaml
 │   ├── 02_postgres_taxi_scheduled.yaml
-│   ├── 03_postgres_dbt.yaml
-│   ├── 04_gcp_kv.yaml
-│   ├── 05_gcp_setup.yaml
-│   ├── 06_gcp_taxi.yaml
-│   ├── 06_gcp_taxi_scheduled.yaml
-│   └── 07_gcp_dbt.yaml
+│   ├── 03_gcp_kv.yaml
+│   ├── 04_gcp_setup.yaml
+│   ├── 05_gcp_taxi.yaml
+│   ├── 05_gcp_taxi_scheduled.yaml
+│   ├── 06_chat_without_rag.yaml
+│   └── 07_chat_with_rag.yaml
 ```
 
 ### Setup Kestra
@@ -71,15 +71,16 @@ Once the container starts, you can access the Kestra UI at [http://localhost:808
 If you prefer to add flows programmatically using Kestra's API, run the following commands:
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/01_getting_started_data_pipeline.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/02_postgres_taxi.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/02_postgres_taxi_scheduled.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/03_postgres_dbt.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/04_gcp_kv.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/05_gcp_setup.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/06_gcp_taxi.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/06_gcp_taxi_scheduled.yaml
-curl -X POST http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/07_gcp_dbt.yaml
+# Import all flows: assuming username admin@kestra.io and password Admin1234 (adjust to match your username and password)
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/01_getting_started_data_pipeline.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/02_postgres_taxi.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/02_postgres_taxi_scheduled.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/03_gcp_kv.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/04_gcp_setup.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/05_gcp_taxi.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/05_gcp_taxi_scheduled.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/06_chat_without_rag.yaml
+curl -X POST -u 'admin@kestra.io:Admin1234' http://localhost:8080/api/v1/flows/import -F fileUpload=@flows/07_chat_with_rag.yaml
 ```
 
 ---
@@ -98,8 +99,6 @@ This introductory flow is added just to demonstrate a simple data pipeline which
   [![Create an ETL Pipeline with Postgres in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FOkfLX28Ecjg%3Fsi%3DvKbIyWo1TtjpNnvt)](https://youtu.be/OkfLX28Ecjg?si=vKbIyWo1TtjpNnvt)
 - **2.2.4 - Manage Scheduling and Backfills using Postgres in Kestra**  
   [![Manage Scheduling and Backfills using Postgres in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2F_-li_z97zog%3Fsi%3DG6jZbkfJb3GAyqrd)](https://youtu.be/_-li_z97zog?si=G6jZbkfJb3GAyqrd)
-- **2.2.5 - Transform Data with dbt and Postgres in Kestra**  
-  [![Transform Data with dbt and Postgres in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FZLp2N6p2JjE%3Fsi%3DtWhcvq5w4lO8v1_p)](https://youtu.be/ZLp2N6p2JjE?si=tWhcvq5w4lO8v1_p)
 
 
 ```mermaid
@@ -151,20 +150,6 @@ Note: given the large dataset, we'll backfill only data for the green taxi datas
 
 The flow code: [`02_postgres_taxi_scheduled.yaml`](flows/02_postgres_taxi_scheduled.yaml).
 
-### Local DB: Orchestrate dbt Models (Optional)
-
-Now that we have raw data ingested into a local Postgres database, we can use dbt to transform the data into meaningful insights. The flow will sync the dbt models from Git to Kestra and run the `dbt build` command to build the models.
-
-```mermaid
-graph LR
-  Start[Select dbt command] --> Sync[Sync Namespace Files]
-  Sync --> DbtBuild[Run dbt CLI]
-```
-
-This gives you a quick showcase of dbt inside of Kestra so the homework tasks do not depend on it. The course will go into more detail of dbt in [Week 4](../04-analytics-engineering).
-
-The flow code: [`03_postgres_dbt.yaml`](flows/03_postgres_dbt.yaml).
-
 ### Resources
 - [pgAdmin Download](https://www.pgadmin.org/download/)
 - [Postgres DB Docker Compose](docker/postgres/docker-compose.yml)
@@ -179,18 +164,16 @@ Now that you've learned how to build ETL pipelines locally using Postgres, we ar
 
 ### Videos
 
-- **2.2.6 - Create an ETL Pipeline with GCS and BigQuery in Kestra**  
+- **2.2.5 - Create an ETL Pipeline with GCS and BigQuery in Kestra**  
   [![Create an ETL Pipeline with BigQuery in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FnKqjjLJ7YXs)](https://youtu.be/nKqjjLJ7YXs)
-- **2.2.7 - Manage Scheduling and Backfills using BigQuery in Kestra**   
+- **2.2.6 - Manage Scheduling and Backfills using BigQuery in Kestra**   
   [![Manage Scheduling and Backfills using BigQuery in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FDoaZ5JWEkH0)](https://youtu.be/DoaZ5JWEkH0)
-- **2.2.8 - Transform Data with dbt and BigQuery in Kestra**   
-  [![Transform Data with dbt and BigQuery in Kestra](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FeF_EdV4A1Wk)](https://youtu.be/eF_EdV4A1Wk)
 
 ### Setup Google Cloud Platform (GCP)
 
 Before we start loading data to GCP, we need to set up the Google Cloud Platform. 
 
-First, adjust the following flow [`04_gcp_kv.yaml`](flows/04_gcp_kv.yaml) to include your service account, GCP project ID, BigQuery dataset and GCS bucket name (_along with their location_) as KV Store values:
+First, adjust the following flow [`03_gcp_kv.yaml`](flows/03_gcp_kv.yaml) to include your service account, GCP project ID, BigQuery dataset and GCS bucket name (_along with their location_) as KV Store values:
 - GCP_CREDS
 - GCP_PROJECT_ID
 - GCP_LOCATION
@@ -203,7 +186,7 @@ First, adjust the following flow [`04_gcp_kv.yaml`](flows/04_gcp_kv.yaml) to inc
 
 ### Create GCP Resources
 
-If you haven't already created the GCS bucket and BigQuery dataset in the first week of the course, you can use this flow to create them: [`05_gcp_setup.yaml`](flows/05_gcp_setup.yaml).
+If you haven't already created the GCS bucket and BigQuery dataset in the first week of the course, you can use this flow to create them: [`04_gcp_setup.yaml`](flows/04_gcp_setup.yaml).
 
 
 ### GCP Workflow: Load Taxi Data to BigQuery
@@ -227,7 +210,7 @@ graph LR
   classDef green fill:#32CD32,stroke:#000,stroke-width:1px;
 ```
 
-The flow code: [`06_gcp_taxi.yaml`](flows/06_gcp_taxi.yaml).
+The flow code: [`05_gcp_taxi.yaml`](flows/05_gcp_taxi.yaml).
 
 ### GCP Workflow: Schedule and Backfill Full Dataset
 
@@ -235,33 +218,243 @@ We can now schedule the same pipeline shown above to run daily at 9 AM UTC for t
 
 Since we now process data in a cloud environment with infinitely scalable storage and compute, we can backfill the entire dataset for both the yellow and green taxi data without the risk of running out of resources on our local machine.
 
-The flow code: [`06_gcp_taxi_scheduled.yaml`](flows/06_gcp_taxi_scheduled.yaml).
-
-### GCP Workflow: Orchestrate dbt Models (Optional)
-
-Now that we have raw data ingested into BigQuery, we can use dbt to transform that data. The flow will sync the dbt models from Git to Kestra and run the `dbt build` command to build the models:
-
-```mermaid
-graph LR
-  Start[Select dbt command] --> Sync[Sync Namespace Files]
-  Sync --> Build[Run dbt Build Command]
-```
-
-This gives you a quick showcase of dbt inside of Kestra so the homework tasks do not depend on it. The course will go into more detail of dbt in [Week 4](../04-analytics-engineering).
-
-The flow code: [`07_gcp_dbt.yaml`](flows/07_gcp_dbt.yaml).
+The flow code: [`05_gcp_taxi_scheduled.yaml`](flows/05_gcp_taxi_scheduled.yaml).
 
 ---
 
-## 5. Bonus: Deploy to the Cloud (Optional)
+## 5. Using AI for Data Engineering in Kestra
 
-Now that we've got our ETL pipeline working both locally and in the cloud, we can deploy Kestra to the cloud so it can continue to orchestrate our ETL pipelines monthly with our configured schedules, We'll cover how you can install Kestra on Google Cloud in Production, and automatically sync and deploy your workflows from a Git repository.
+This section builds on what you learned earlier in Module 2 to show you how AI can speed up workflow development.
+
+By the end of this section, you will:
+- Understand why context engineering matters when collaborating with LLMs
+- Use AI Copilot to build Kestra flows faster
+- Use Retrieval Augmented Generation (RAG) in data pipelines
+
+### Videos
+
+- **2.2.7 - Using AI for Data Engineering**  
+  [![Using AI for Data Engineering](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2FPLACEHOLDER)](https://youtu.be/PLACEHOLDER)
+
+
+### Prerequisites
+
+- Completion of earlier sections in Module 2 (Workflow Orchestration with Kestra)
+- Kestra running locally
+- Google Cloud account with access to Gemini API (there's a generous free tier!)
+
+---
+
+### 5.1 Introduction: Why AI for Workflows?
+
+As data engineers, we spend significant time writing boilerplate code, searching documentation, and structuring data pipelines. AI tools can help us:
+
+- **Generate workflows faster**: Describe what you want to accomplish in natural language instead of writing YAML from scratch
+- **Avoid errors**: Get syntax-correct, up-to-date workflow code that follows best practices
+
+However, AI is only as good as the context we provide. This section teaches you how to engineer that context for reliable, production-ready data workflows.
+
+---
+
+### 5.2 Context Engineering with ChatGPT
+
+Let's start by seeing what happens when AI lacks proper context.
+
+#### Experiment: ChatGPT Without Context
+
+1. **Open ChatGPT in a private browser window** (to avoid any existing chat context): https://chatgpt.com
+
+2. **Enter this prompt:**
+   ```
+   Create a Kestra flow that loads NYC taxi data from a CSV file to BigQuery. The flow should extract data, upload to GCS, and load to BigQuery.
+   ```
+
+3. **Observe the results:**
+   - ChatGPT will generate a Kestra flow, but it likely contains:
+     - **Outdated plugin syntax** e.g., old task types that have been renamed
+     - **Incorrect property names** e.g., properties that don't exist in current versions
+     - **Hallucinated features** e.g., tasks, triggers or properties that never existed
+
+#### Why Does This Happen?
+
+Large Language Models (LLMs) like GPT models from OpenAI are trained on data up to a specific point in time (knowledge cutoff). They don't automatically know about:
+- Software updates and new releases
+- Renamed plugins or changed APIs
+
+This is the fundamental challenge of using AI: **the model can only work with information it has access to.**
+
+#### Key Learning: Context is Everything
+
+Without proper context:
+- ❌ Generic AI assistants hallucinate outdated or incorrect code
+- ❌ You can't trust the output for production use
+
+With proper context:
+- ✅ AI generates accurate, current, production-ready code
+- ✅ You can iterate faster by letting AI generate boilerplate workflow code
+
+In the next section, we'll see how Kestra's AI Copilot solves this problem.
+
+---
+
+### 5.3 AI Copilot in Kestra
+
+Kestra's AI Copilot is specifically designed to generate and modify Kestra flows with full context about the latest plugins, workflow syntax, and best practices.
+
+#### Setup AI Copilot
+
+Before using AI Copilot, you need to configure Gemini API access in your Kestra instance.
+
+**Step 1: Get Your Gemini API Key**
+
+1. Visit Google AI Studio: https://aistudio.google.com/app/apikey
+2. Sign in with your Google account
+3. Click "Create API Key"
+4. Copy the generated key (keep it secure!)
+
+> [!WARNING]  
+> Never commit API keys to Git. Always use environment variables or Kestra's KV Store.
+
+**Step 2: Configure Kestra AI Copilot**
+
+Add the following to your Kestra configuration. You can do this by modifying your `docker-compose.yml` file from Module 2:
+
+```yaml
+services:
+  kestra:
+    environment:
+      KESTRA_CONFIGURATION: |
+        kestra:
+          ai:
+            type: gemini
+            gemini:
+              model-name: gemini-2.5-flash
+              api-key: ${GEMINI_API_KEY}
+```
+
+Then restart Kestra:
+```bash
+cd 02-workflow-orchestration/docker
+export GEMINI_API_KEY="your-api-key-here"
+docker compose up -d
+```
+
+#### Exercise: ChatGPT vs AI Copilot Comparison
+
+**Objective:** Learn why context engineering matters.
+
+1. **Open Kestra UI** at http://localhost:8080
+2. **Create a new flow** and open the Code editor panel
+3. **Click the AI Copilot button** (sparkle icon ✨) in the top-right corner
+4. **Enter the same exact prompt** we used with ChatGPT:
+   ```
+   Create a Kestra flow that loads NYC taxi data from a CSV file to BigQuery. The flow should extract data, upload to GCS, and load to BigQuery.
+   ```
+5. **Compare the outputs:**
+   - ✅ Copilot generates executable, working YAML
+   - ✅ Copilot uses correct plugin types and properties
+   - ✅ Copilot follows current Kestra best practices
+
+**Key Learning:** Context matters! AI Copilot has access to current Kestra documentation, generating Kestra flows better than a generic ChatGPT assistant.
+
+---
+
+### 5.4 Bonus: Retrieval Augmented Generation (RAG)
+
+To further learn how to provide context to your prompts, this bonus section demonstrates how to use RAG.
+
+#### What is RAG?
+
+**RAG (Retrieval Augmented Generation)** is a technique that:
+1. **Retrieves** relevant information from your data sources
+2. **Augments** the AI prompt with this context
+3. **Generates** a response grounded in real data
+
+This solves the hallucination problem by ensuring the AI has access to current, accurate information at query time.
+
+#### How RAG Works in Kestra
+
+```mermaid
+graph LR
+    A[Ask AI] --> B[Fetch Docs]
+    B --> C[Create Embeddings]
+    C --> D[Find Similar Content]
+    D --> E[Add Context to Prompt]
+    E --> F[LLM Answer]
+```
+
+**The Process:**
+1. **Ingest documents**: Load documentation, release notes, or other data sources
+2. **Create embeddings**: Convert text into vector representations using an LLM
+3. **Store embeddings**: Save vectors in Kestra's KV Store (or a vector database)
+4. **Query with context**: When you ask a question, retrieve relevant embeddings and include them in the prompt
+5. **Generate response**: The LLM has real context and provides accurate answers
+
+#### Exercise: Retrieval With vs Without Context
+
+**Objective:** Understand how RAG eliminates hallucinations by grounding LLM responses in real data.
+
+**Part A: Without RAG**
+1. Navigate to the [`06_chat_without_rag.yaml`](flows/06_chat_without_rag.yaml) flow in your Kestra UI
+2. Click **Execute**
+3. Wait for the execution to complete
+4. Open the **Logs** tab
+5. Read the output - notice how the response about "Kestra 1.1 features" is:
+   - Vague or generic
+   - Potentially incorrect
+   - Missing specific details
+   - Based only on the model's training data (which may be outdated)
+
+**Part B: With RAG**
+1. Navigate to the [`07_chat_with_rag.yaml`](flows/07_chat_with_rag.yaml) flow
+2. Click **Execute**
+3. Watch the execution:
+   - First task: **Ingests** Kestra 1.1 release documentation, creates **embeddings** and stores them
+   - Second task: **Prompts LLM** with context retrieved from stored embeddings
+4. Open the **Logs** tab
+5. Compare this output with the previous one - notice how it's:
+   - ✅ Specific and detailed
+   - ✅ Accurate with real features from the release
+   - ✅ Grounded in actual documentation
+
+**Key Learning:** RAG (Retrieval Augmented Generation) grounds AI responses in current documentation, eliminating hallucinations and providing accurate, context-aware answers.
+
+#### RAG Best Practices
+
+1. **Keep documents updated**: Regularly re-ingest to ensure current information
+2. **Chunk appropriately**: Break large documents into meaningful chunks
+3. **Test retrieval quality**: Verify that the right documents are retrieved
+
+#### Additional AI Resources
+
+Kestra Documentation:
+- [AI Tools Overview](https://kestra.io/docs/ai-tools)
+- [AI Copilot](https://kestra.io/docs/ai-tools/ai-copilot)
+- [RAG Workflows](https://kestra.io/docs/ai-tools/ai-rag-workflows)
+- [AI Workflows](https://kestra.io/docs/ai-tools/ai-workflows)
+- [Kestra Blueprints](https://kestra.io/blueprints) - Pre-built workflow examples
+
+Kestra Plugin Documentation:
+- [AI Plugin](https://kestra.io/plugins/plugin-ai)
+- [RAG Tasks](https://kestra.io/plugins/plugin-ai/rag)
+
+External Documentation:
+- [Google Gemini](https://ai.google.dev/docs)
+- [Google AI Studio](https://aistudio.google.com/)
+
+---
+
+## 6. Bonus: Deploy to the Cloud (Optional)
+
+Now that we've got all our pipelines working and we know how to quickly create new flows with Kestra's AI Copilot, we can deploy Kestra to the cloud so it can continue to orchestrate our scheduled pipelines. 
+
+In this bonus section, we'll cover how you can deploy Kestra on Google Cloud and automatically sync your workflows from a Git repository.
 
 Note: When committing your workflows to Kestra, make sure your workflow doesn't contain any sensitive information. You can use [Secrets](https://go.kestra.io/de-zoomcamp/secret) and the [KV Store](https://go.kestra.io/de-zoomcamp/kv-store) to keep sensitive data out of your workflow logic.
 
 ### Videos
 
-- **2.2.9 - Deploy Workflows to the Cloud with Git**   
+- **2.2.8 - Deploy Workflows to the Cloud with Git**   
   [![Deploy Workflows to the Cloud with Git](https://markdown-videos-api.jorgenkh.no/url?url=https%3A%2F%2Fyoutu.be%2Fl-wC71tI3co)](https://youtu.be/l-wC71tI3co)
 
 Resources
@@ -271,7 +464,7 @@ Resources
 - [Using Git in Kestra](https://go.kestra.io/de-zoomcamp/git)
 - [Deploy Flows with GitHub Actions](https://go.kestra.io/de-zoomcamp/deploy-github-actions)
 
-## 6. Additional Resources 📚
+## 7. Additional Resources 📚
 
 - Check [Kestra Docs](https://go.kestra.io/de-zoomcamp/docs)
 - Explore our [Blueprints](https://go.kestra.io/de-zoomcamp/blueprints) library
@@ -284,8 +477,8 @@ Resources
 ### Troubleshooting tips
 
 If you face any issues with Kestra flows in Module 2, make sure to use the following Docker images/ports:
-- `kestra/kestra:latest` is correct = latest stable release, while `kestra/kestra:develop` is incorrect as this is a bleeding-edge development version that might contain bugs
-- `postgres:latest` — make sure to use Postgres image, which uses **PostgreSQL 15** or higher
+- `image: kestra/kestra:v1.1` - pin your Kestra Docker image to this version so we can ensure reproducibility; do NOT use `kestra/kestra:develop` as this is a bleeding-edge development version that might contain bugs
+- `postgres:18` — make sure to pin your Postgres image to version 18
 - If you run `pgAdmin` or something else on port 8080, you can adjust Kestra docker-compose to use a different port, e.g. change port mapping to 18080 instead of 8080, and then access Kestra UI in your browser from http://localhost:18080/ instead of from http://localhost:8080/
 
 If you're using Linux, you might encounter `Connection Refused` errors when connecting to the Postgres DB from within Kestra. This is because `host.docker.internal` works differently on Linux. Using the modified Docker Compose file below, you can run both Kestra and its dedicated Postgres DB, as well as the Postgres DB for the exercises all together. You can access it within Kestra by referring to the container name `postgres_zoomcamp` instead of `host.docker.internal` in `pluginDefaults`. This applies to pgAdmin as well. If you'd prefer to keep it in separate Docker Compose files, you'll need to setup a Docker network so that they can communicate with each other.
@@ -312,7 +505,7 @@ volumes:
 
 services:
   postgres:
-    image: postgres
+    image: postgres:18
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
@@ -326,7 +519,7 @@ services:
       retries: 10
 
   kestra:
-    image: kestra/kestra:latest
+    image: kestra/kestra:v1.1
     pull_policy: always
     # Note that this setup with a root user is intended for development purpose.
     # Our base image runs without root, but the Docker Compose implementation needs root to access the Docker socket
@@ -348,9 +541,8 @@ services:
         kestra:
           server:
             basicAuth:
-              enabled: false
               username: "admin@kestra.io" # it must be a valid email address
-              password: kestra
+              password: Admin1234
           repository:
             type: postgres
           storage:
@@ -371,7 +563,7 @@ services:
         condition: service_started
     
   postgres_zoomcamp:
-    image: postgres
+    image: postgres:18
     environment:
       POSTGRES_USER: kestra
       POSTGRES_PASSWORD: k3str4
@@ -448,4 +640,4 @@ Did you take notes? You can share them by creating a PR to this file!
 * 2022: [notes](../cohorts/2022/week_2_data_ingestion#community-notes) and [videos](../cohorts/2022/week_2_data_ingestion)
 * 2023: [notes](../cohorts/2023/week_2_workflow_orchestration#community-notes) and [videos](../cohorts/2023/week_2_workflow_orchestration)
 * 2024: [notes](../cohorts/2024/02-workflow-orchestration#community-notes) and [videos](../cohorts/2024/02-workflow-orchestration)
-
+* 2025: [notes](../cohorts/2025/02-workflow-orchestration/README.md#community-notes) and [videos](../cohorts/2025/02-workflow-orchestration)

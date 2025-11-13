@@ -1,16 +1,16 @@
 volumes:
-  postgres-data:
+  kestra-pg-data:
     driver: local
   kestra-data:
     driver: local
-  zoomcamp-data:
+  zoomcamp-pg-data:
     driver: local
 
 services:
-  postgres:
-    image: postgres
+  kestra_postgres:
+    image: postgres:18
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - kestra-pg-data:/var/lib/postgresql/18/docker
     environment:
       POSTGRES_DB: kestra
       POSTGRES_USER: kestra
@@ -22,7 +22,7 @@ services:
       retries: 10
 
   kestra:
-    image: kestra/kestra:v0.20.7
+    image: kestra/kestra:v1.1
     pull_policy: always
     # Note that this setup with a root user is intended for development purpose.
     # Our base image runs without root, but the Docker Compose implementation needs root to access the Docker socket
@@ -37,16 +37,15 @@ services:
       KESTRA_CONFIGURATION: |
         datasources:
           postgres:
-            url: jdbc:postgresql://postgres:5432/kestra
+            url: jdbc:postgresql://kestra_postgres:5432/kestra
             driverClassName: org.postgresql.Driver
             username: kestra
             password: k3str4
         kestra:
           server:
             basicAuth:
-              enabled: false
               username: "admin@kestra.io" # it must be a valid email address
-              password: kestra
+              password: Admin1234
           repository:
             type: postgres
           storage:
@@ -63,19 +62,19 @@ services:
       - "8080:8080"
       - "8081:8081"
     depends_on:
-      postgres:
+      kestra_postgres:
         condition: service_started
     
-  postgres_zoomcamp:
-    image: postgres
+  zoomcamp_postgres:
+    image: postgres:18
     environment:
       POSTGRES_USER: kestra
       POSTGRES_PASSWORD: k3str4
-      POSTGRES_DB: postgres-zoomcamp
+      POSTGRES_DB: zoomcamp
     ports:
       - "5432:5432"
     volumes:
-      - zoomcamp-data:/var/lib/postgresql/data
+      - zoomcamp-pg-data:/var/lib/postgresql/18/docker
     depends_on:
       kestra:
         condition: service_started
